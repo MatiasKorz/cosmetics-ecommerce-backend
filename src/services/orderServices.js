@@ -16,6 +16,7 @@ export async function createOrderService(user, cart){
 
     const fullUser = await findUserById(user._id);
     const order = {
+        ...(fullUser.guest ? {expiresAt:fullUser.expiresAt}:{}),
 
         userId:new ObjectId(user._id),
 

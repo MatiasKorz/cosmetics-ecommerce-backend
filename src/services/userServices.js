@@ -1,11 +1,14 @@
 import { findAllUsers, findByCredentials, findUserById, registerUser,deleteUserFromDB,registerAdmin,updateUserById } from "../data/userData.js";
 
 export async function getUsers({ page, limit } = {}){
-    return await findAllUsers({ page, limit });
+    return (await findAllUsers({page,limit})).map(({password,...safe})=>safe);
 }
 
 export async function getUserByID(id){
-    return await findUserById(id);
+    const user = await findUserById(id);
+    if(!user)return null;
+    const {password,...safe}=user;
+    return safe;
 }
 
 export async function registerUserService({name, email, password, telefono, direccion}){

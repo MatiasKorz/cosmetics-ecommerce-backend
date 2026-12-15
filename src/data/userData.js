@@ -6,7 +6,7 @@ export async function findAllUsers({ page = 1, limit = 10 } = {}) {
     const db = getDb();
     const skip = (page - 1) * limit;
     const users = await db.collection("users")
-        .find()
+        .find({}, {projection:{password:0}})
         .skip(skip)
         .limit(limit)
         .toArray();
@@ -15,7 +15,7 @@ export async function findAllUsers({ page = 1, limit = 10 } = {}) {
 
 export async function findUserById(id) {
     const db = getDb();
-    const user = await db.collection("users").findOne({_id: new ObjectId(id)});
+    const user = await db.collection("users").findOne({_id: new ObjectId(id)}, {projection:{password:0}});
     return user;
 }
 
@@ -50,7 +50,7 @@ const newUser = {
 export async function findByCredentials(email, password){
     const db = getDb();
     const user = await db.collection("users").findOne({email});
-    if(!user){
+    if(!user?.password){
         return null;
     }
     const isMatch = await bcrypt.compare(password, user.password);

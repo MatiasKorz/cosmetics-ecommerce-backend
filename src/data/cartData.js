@@ -20,6 +20,7 @@ export async function createCart(userId){
     const db = getDb();
 
     const cart = {
+        expiresAt:new Date(Date.now()+86400000),
         userId: new ObjectId(userId),
         items: [],
         total: 0
