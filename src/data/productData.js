@@ -14,7 +14,7 @@ export async function findAllProducts({ page = 1, limit = 10, category } = {}) {
 
 
     const products = await db.collection("products")
-        .find(filter)
+        .find(filter,{projection:{nombre:1,categoria:1,precio:1,unidadesPorBulto:1,imagen:1}})
         .skip(skip)
         .limit(limit)
         .toArray();
@@ -28,7 +28,7 @@ export async function findProductById(id) {
 
     return await db.collection("products").findOne({
         _id: new ObjectId(id)
-    });
+    },{projection:{nombre:1,categoria:1,precio:1,unidadesPorBulto:1,imagen:1}});
 }
 
 // INSERT

@@ -6,7 +6,7 @@ export async function findAllUsers({ page = 1, limit = 10 } = {}) {
     const db = getDb();
     const skip = (page - 1) * limit;
     const users = await db.collection("users")
-        .find({}, {projection:{password:0}})
+        .find({}, {projection:{name:1,email:1,role:1,telefono:1,direccion:1,guest:1}})
         .skip(skip)
         .limit(limit)
         .toArray();
@@ -15,7 +15,7 @@ export async function findAllUsers({ page = 1, limit = 10 } = {}) {
 
 export async function findUserById(id) {
     const db = getDb();
-    const user = await db.collection("users").findOne({_id: new ObjectId(id)}, {projection:{password:0}});
+    const user = await db.collection("users").findOne({_id: new ObjectId(id)}, {projection:{name:1,email:1,role:1,telefono:1,direccion:1,guest:1}});
     return user;
 }
 
@@ -42,14 +42,13 @@ const newUser = {
 
 
 
-    console.log("Nuevo usuario registrado:", newUser);
     const result = await db.collection("users").insertOne(newUser);
     return result;
 }
 
 export async function findByCredentials(email, password){
     const db = getDb();
-    const user = await db.collection("users").findOne({email});
+    const user = await db.collection("users").findOne({email},{projection:{email:1,name:1,role:1,password:1,direccion:1,telefono:1}});
     if(!user?.password){
         return null;
     }
@@ -88,7 +87,6 @@ export async function registerAdmin({name, email, password}){
         role
     };
 
-    console.log("Nuevo administrador registrado:", newAdmin);
     
     const result = await db.collection("users").insertOne(newAdmin);
     return result;

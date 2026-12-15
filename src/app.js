@@ -1,7 +1,7 @@
 import express from "express";
 import morgan from "morgan";
-import {configureDemo} from './demoAccess.js';
-import dotenv from 'dotenv';
+import {configureSecurity} from './security.js';
+import {fileURLToPath} from 'node:url';
 import userRoutes from "./routes/userRoutes.js";
 import productRoutes from "./routes/productRoutes.js"
 import cartRoutes from "./routes/cartRoutes.js";
@@ -11,8 +11,8 @@ import productionRoutes from "./routes/productionRoutes.js";
 
 const app = express();
 
-app.use(express.json({limit:'16kb'}));
-configureDemo(app);
+configureSecurity(app);
+app.use('/images',express.static(fileURLToPath(new URL('./images',import.meta.url)),{index:false}));
 app.use(morgan(':method :status :response-time ms'));
 
 app.use("/api/users", userRoutes);
@@ -32,7 +32,7 @@ app.use((req, res) => {
 
 app.use((err, req, res, next) => {      
     const status = err.status || 500;
-    const message = err.message || "Error interno del servidor";
+    const message = status >= 500 ? "Error interno del servidor" : "Solicitud inválida";
     res.status(status).json({ message });
 })
 

@@ -15,7 +15,9 @@ export async function getAll(req, res) {
         const limit = parseInt(req.query.limit) || 10;
         const { category } = req.query;
         const data = await getProducts({ page, limit, category });
-        res.json(data.map(p=>p.imagen?.startsWith('/demo/images/')?{...p,imagen:(process.env.RENDER_EXTERNAL_URL || 'http://localhost:'+(process.env.PORT||3000))+p.imagen}:p));
+        const origin=process.env.RENDER_EXTERNAL_URL || 'http://localhost:'+(process.env.PORT||3000);
+        res.json(data.map(p=>typeof p.imagen==='string' && /^(?:\/images\/)?[\w.-]+\.(jpe?g|png|webp)$/i.test(p.imagen)
+          ? {...p,imagen:origin+'/images/'+p.imagen.split('/').pop()} : p));
     } catch (error) {
         console.error("Error fetching products:", error);
         res.status(500).json({ message: "Internal server error" });

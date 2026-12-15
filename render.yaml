@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: frida-ort-demo
+    name: frida-ort-api
     runtime: node
     plan: free
     branch: feat/portfolio-deploy
@@ -8,8 +8,10 @@ services:
     startCommand: npm start
     healthCheckPath: /
     envVars:
-      - key: DEMO_MEMORY
-        value: "true"
+      - key: MONGODB_DB_NAME
+        value: ort_pnt2_academico
+      - key: MONGODB_URI
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGIN

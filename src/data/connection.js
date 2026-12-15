@@ -1,28 +1,32 @@
 import {MongoClient} from 'mongodb';
-import {memoryStore} from './memory.js';
-import {seed} from './demo.js';
 
-let db;
+let db, client;
 export async function connectToDatabase(){
-  if(db)return db;
-  if(process.env.DEMO_MEMORY==='true'){
-    if(process.env.MONGODB_URI) throw Error('Select only one database mode');
-    db=memoryStore();
-    await seed(db);
-  } else {
-    if(!process.env.MONGODB_URI || process.env.MONGODB_DB_NAME!=='cosmetics_portfolio_demo')
-      throw Error('An isolated demo database is required');
-    const client=new MongoClient(process.env.MONGODB_URI);
+  if(db) return db;
+  const {MONGODB_URI:uri,MONGODB_DB_NAME:name}=process.env;
+  const test=process.env.NODE_ENV==='test' && /^ort_test_[a-f0-9]{24}$/.test(name) &&
+    /^mongodb:\/\/127\.0\.0\.1:\d+$/.test(uri);
+  if(!test && (name!=='ort_pnt2_academico' || !uri || !/^mongodb(\+srv)?:\/\//.test(uri)))
+    throw Error('Falta la conexión a la copia académica');
+  try{
+    client=new MongoClient(uri,{serverSelectionTimeoutMS:10000,...(test?{}:{tls:true})});
     await client.connect();
-    db=client.db(process.env.MONGODB_DB_NAME);
-    for(const name of ['users','orders','carts'])
-      await db.collection(name).createIndex({expiresAt:1},{expireAfterSeconds:0});
-    await db.collection('users').createIndex({email:1},{unique:true});
-    if(process.env.SEED_DEMO==='true') await seed(db);
+    const target=client.db(name);
+    if(!test && !await target.collection('recovery').findOne({_id:'reviewed-v1',ready:true}))
+      throw Error('Falta la verificación de datos');
+    await target.collection('users').createIndex({email:1},{unique:true});
+    db=target;
+    return db;
+  }catch{
+    await client?.close();
+    throw Error('No se pudo abrir la copia académica verificada');
   }
-  return db;
 }
 export function getDb(){
   if(!db)throw Error('Database unavailable');
   return db;
+}
+export async function disconnect(){
+  await client?.close();
+  db=client=undefined;
 }

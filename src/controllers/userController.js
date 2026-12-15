@@ -8,7 +8,6 @@ export async function getAllUsers(req, res){
         const users = await getUsers({ page, limit });
         res.json(users);
     } catch (error) {
-        console.error("Error fetching users: ", error);
         res.status(500).json({message: "Internal server error"});
     }
 }
@@ -49,7 +48,6 @@ export async function getUser(req, res) {
 
     } catch (error) {
 
-        console.error("Error fetching users: ", error);
 
         res.status(500).json({
             message:"Internal server error"
@@ -67,10 +65,9 @@ export async function registerUserController(req, res){
         const result = await registerUserService({name, email, password, telefono, direccion});
         res.status(201).json({message: "Usuario registrado exitosamente", userId: result.insertedId});
     } catch (error) {
-        if(error.message === "El email ya esta registrado"){
-            return res.status(409).json({message: error.message});
+        if(error.code===11000 || error.message === "El email ya esta registrado"){
+            return res.status(409).json({message:"El email ya esta registrado"});
         }
-        console.error("Error registrando usuario: ", error);
         res.status(500).json({message: "Error interno al registrar usuario"});
     }
 }
@@ -98,7 +95,6 @@ export async function loginUserController(req, res) {
         if(error.message === "Credenciales inválidas"){
             return res.status(401).json({message: error.message});
         }
-        console.error("Error en login: ", error);
         res.status(500).json({message: "Error interno en login"});
     }
 }
@@ -122,7 +118,6 @@ export async function deleteUserController(req, res) {
         res.json({ message: `Usuario ${userToDelete.name} eliminado exitosamente` });
         
     } catch (error) {
-        console.error("Error eliminando usuario: ", error);
         res.status(500).json({ message: "Error interno al eliminar usuario" });
     }
 }
@@ -143,7 +138,6 @@ export async function registerAdminController(req, res) {
         if (error.message === "El email ya esta registrado") {
             return res.status(409).json({ message: error.message });
         }
-        console.error("Error registrando administrador: ", error);
         res.status(500).json({ message: "Error interno al registrar administrador" });
     }
 }

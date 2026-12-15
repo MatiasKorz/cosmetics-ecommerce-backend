@@ -234,7 +234,7 @@ export async function checkoutService(userId,user){
 
 
     return {
-        message:"Pedido de demostración confirmado. No se realizará ningún cobro.",
+        message:"Compra realizada exitosamente",
         orderId:order.insertedId,
         total:cart.total
     };

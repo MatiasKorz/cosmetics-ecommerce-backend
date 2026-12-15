@@ -11,7 +11,7 @@ async function startServer() {
             console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
         });
     } catch (error) {
-        console.error("❌ No se pudo iniciar el servidor: ", error.message);
+        console.error("No se pudo iniciar el servidor. Revisá Atlas y las variables de entorno.");
         process.exit(1);
     }
 };

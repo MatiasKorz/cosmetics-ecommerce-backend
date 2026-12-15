@@ -10,8 +10,7 @@ export async function authMiddleware(req, res, next){
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET,{algorithms:['HS256']});
         const current=await findUserById(decoded._id);
-        if(!current || current.role!==decoded.role || current.expiresAt<=Date.now())return res.sendStatus(401);
-        if(current.guest && req.method!=='GET' && !/^\/api\/cart$/i.test(req.baseUrl))return res.sendStatus(403);
+        if(!current || current.role!==decoded.role || current.guest)return res.sendStatus(401);
         req.user = decoded;
         next();
     } catch (error) {

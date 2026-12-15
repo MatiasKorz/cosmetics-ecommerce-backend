@@ -15,6 +15,7 @@ export async function registerUserService({name, email, password, telefono, dire
     try {
        return await registerUser({name, email, password, telefono, direccion});
     } catch (error) {
+        if(error.code===11000)throw new Error("El email ya esta registrado");
         if(error.message === "El email ya esta registrado"){
             throw error;            
         }
@@ -44,6 +45,7 @@ export async function registerAdminService({name, email, password}){
     try {
        return await registerAdmin({name, email, password});
     } catch (error) {
+        if(error.code===11000)throw new Error("El email ya esta registrado");
         if(error.message === "El email ya esta registrado"){
             throw error;            
         }
